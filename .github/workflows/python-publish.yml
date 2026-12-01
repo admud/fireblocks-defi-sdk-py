@@ -18,11 +18,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26 # v3
       with:
         token: ${{ secrets.RELEASE_TOKEN }}    
     - name: Set up Python
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@e9aba2c848f5ebd159c070c61ea2c4e2b122355e # v2
       with:
         python-version: '3.x'
     - name: Install dependencies
@@ -30,10 +30,12 @@ jobs:
         python -m pip install --upgrade pip
         pip install build
         pip install bumpversion
-    - run: |
-          initialTag=${{ github.event.release.tag_name }}
-          tag="${initialTag//[v]/}"
-          echo $tag
+    - name: Apply release version
+      env:
+        INITIAL_TAG: ${{ github.event.release.tag_name }}
+      run: |
+          tag="${INITIAL_TAG//[v]/}"
+          echo "$tag"
           git remote update
           git fetch
           echo "finished fetching"
@@ -42,7 +44,7 @@ jobs:
           git config --global user.email "github-actions@github.com"
           git config --global user.name "Github Actions"
           echo "finished configuration"
-          bumpversion patch --new-version $tag
+          bumpversion patch --new-version "$tag"
           echo "bumpversion finished"
           git add .
           git commit -m "release $tag"
@@ -50,7 +52,7 @@ jobs:
     - name: Build package
       run: python -m build
     - name: Publish package
-      uses: pypa/gh-action-pypi-publish@release/v1
+      uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
       with:
         user: __token__
         password: ${{ secrets.PYPI_API_TOKEN }}
